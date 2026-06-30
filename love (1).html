@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2 Meses ♡</title>
+<style>
+  :root{
+    --coral:#d97b73;
+    --red:#e23b4e;
+    --pink-bg:#f8d7da;
+    --cream:#fdf2e9;
+    --window-pink:#f6c4c9;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Courier New', monospace;
+    background:
+      radial-gradient(circle at 20% 20%, #fff0e8 0%, transparent 50%),
+      linear-gradient(180deg, var(--cream) 0%, var(--pink-bg) 100%);
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #hearts-bg{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+  }
+  .floathearts{
+    position:absolute;
+    font-size:18px;
+    opacity:.55;
+    animation:float linear infinite;
+    color:var(--coral);
+  }
+  @keyframes float{
+    0%{transform:translateY(110vh) rotate(0deg);}
+    100%{transform:translateY(-10vh) rotate(360deg);}
+  }
+
+  .window{
+    position:relative;
+    z-index:1;
+    width:340px;
+    max-width:90vw;
+    border:4px solid var(--coral);
+    border-radius:14px;
+    background:var(--window-pink);
+    box-shadow:0 12px 40px rgba(180,60,70,.35);
+    overflow:hidden;
+    transition:transform .25s ease;
+  }
+  .titlebar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,#fbb 0%, var(--coral) 100%);
+    padding:8px 12px;
+    font-weight:bold;
+    color:#fff;
+    letter-spacing:1px;
+    font-size:13px;
+  }
+  .dots{display:flex;gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#ff5f57;}
+  .dot.y{background:#febc2e;}
+  .dot.g{background:#28c840;}
+
+  .ribbon{
+    background:#fbdfe1;
+    text-align:center;
+    padding:6px 0;
+    font-size:14px;
+    letter-spacing:6px;
+  }
+
+  .body{
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.4) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.4) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.4) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.4) 75%);
+    background-color:#f6a3ad;
+    background-size:24px 24px;
+    background-position:0 0, 12px 12px;
+    padding:22px 18px 26px;
+    text-align:center;
+  }
+
+  h1#title{
+    font-size:17px;
+    color:#7a2030;
+    margin:0 0 14px;
+    min-height:24px;
+  }
+
+  canvas#cat{
+    image-rendering:pixelated;
+    width:170px;
+    height:170px;
+    margin:0 auto 10px;
+    display:block;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));
+  }
+
+  .msg{
+    font-size:13px;
+    color:#6b2333;
+    line-height:1.5;
+    margin:14px 0 18px;
+    min-height:40px;
+  }
+  .msg b{
+    background:#fff3a0;
+    padding:0 3px;
+  }
+
+  .btn-row{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    height:46px;
+  }
+  button{
+    font-family:inherit;
+    font-weight:bold;
+    font-size:14px;
+    padding:10px 22px;
+    border:3px solid #7a2030;
+    border-radius:8px;
+    cursor:pointer;
+    background:#fff;
+    color:#7a2030;
+    box-shadow:3px 3px 0 #7a2030;
+    transition:transform .08s ease;
+  }
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #7a2030;}
+  #yesBtn{
+    background:var(--red);
+    color:#fff;
+  }
+  #noBtn{
+    position:absolute;
+  }
+
+  .window.celebrate{
+    animation:pulse .6s ease;
+  }
+  @keyframes pulse{
+    0%{transform:scale(1);}
+    30%{transform:scale(1.04);}
+    100%{transform:scale(1);}
+  }
+
+  .burst-heart{
+    position:fixed;
+    top:-30px;
+    font-size:22px;
+    pointer-events:none;
+    z-index:5;
+    animation:fall 2.6s linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(420deg); opacity:.2; }
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+
+<div class="window" id="win">
+  <div class="titlebar">
+    <span>♡ AMOR</span>
+    <div class="dots">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+    </div>
+  </div>
+  <div class="ribbon">♥ &nbsp; ♥ &nbsp; ♥</div>
+  <div class="body">
+    <h1 id="title">Estás feliz por 2 meses juntos?</h1>
+    <canvas id="cat" width="64" height="64"></canvas>
+    <div class="msg" id="msg">
+      2 meses a contar histórias, rir parvoíces e gostar cada vez mais de ti.<br>
+      Responde com sinceridade 👇
+    </div>
+    <div class="btn-row">
+      <button id="yesBtn">SIM</button>
+      <button id="noBtn">NÃO</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- floating background hearts ----------
+const bg = document.getElementById('hearts-bg');
+const symbols = ['💗','💕','♡','💖'];
+for(let i=0;i<22;i++){
+  const s = document.createElement('div');
+  s.className = 'floathearts';
+  s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  s.style.left = Math.random()*100+'vw';
+  s.style.animationDuration = (6+Math.random()*8)+'s';
+  s.style.animationDelay = (-Math.random()*10)+'s';
+  s.style.fontSize = (14+Math.random()*16)+'px';
+  bg.appendChild(s);
+}
+
+// ---------- pixel cat on canvas ----------
+const ctx = document.getElementById('cat').getContext('2d');
+ctx.imageSmoothingEnabled = false;
+// simple 16x16 pixel grid, 0=transparent,1=black,2=white,3=red,4=pink
+const grid = [
+ "0001111111111000",
+ "0011111111111100",
+ "0111122112211110",
+ "1111122112211111",
+ "1111111111111111",
+ "1112111111121111",
+ "1112211111122111",
+ "1111111111111111",
+ "1111111111111111",
+ "1111133333111111",
+ "1111333333311111",
+ "1111333333311111",
+ "1111133333111111",
+ "1111111111111111",
+ "0111111111111110",
+ "0001111111111000",
+];
+const colors = {1:'#1a1a1a',2:'#ffffff',3:'#e23b4e',4:'#ffb6c1'};
+function drawCat(){
+  const size = 4;
+  ctx.clearRect(0,0,64,64);
+  for(let y=0;y<grid.length;y++){
+    for(let x=0;x<grid[y].length;x++){
+      const c = grid[y][x];
+      if(c!=='0'){
+        ctx.fillStyle = colors[c];
+        ctx.fillRect(x*size,y*size,size,size);
+      }
+    }
+  }
+}
+drawCat();
+
+// ---------- buttons logic ----------
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const title = document.getElementById('title');
+const msg = document.getElementById('msg');
+const win = document.getElementById('win');
+const row = document.querySelector('.btn-row');
+
+let scale = 1;
+let answered = false;
+
+function dodge(e){
+  if(answered) return;
+  const rowRect = row.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+  const maxX = rowRect.width - btnRect.width;
+  const maxY = rowRect.height - btnRect.height;
+  const newX = Math.random()*Math.max(maxX,10);
+  const newY = Math.random()*Math.max(maxY,10);
+  noBtn.style.left = newX+'px';
+  noBtn.style.top = newY+'px';
+  scale = Math.min(scale+0.06, 1.6);
+  yesBtn.style.transform = `scale(${scale})`;
+}
+noBtn.addEventListener('mouseenter', dodge);
+noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); dodge(e); }, {passive:false});
+noBtn.addEventListener('click', function(e){ e.preventDefault(); dodge(e); });
+
+function rainHearts(){
+  const symbols = ['💗','💕','❤️','💖','♡'];
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const h = document.createElement('div');
+      h.className = 'burst-heart';
+      h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      h.style.left = Math.random()*100+'vw';
+      h.style.fontSize = (16+Math.random()*18)+'px';
+      h.style.animationDuration = (1.8+Math.random()*1.6)+'s';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 3500);
+    }, i*60);
+  }
+}
+
+yesBtn.addEventListener('click', function(){
+  if(answered) return;
+  answered = true;
+  title.textContent = 'amo-te ♡';
+  msg.innerHTML = 'Obrigad@ por estes 2 meses lindos.<br><b>Mal posso esperar pelos próximos</b> 💞';
+  noBtn.style.display = 'none';
+  yesBtn.textContent = 'amo-te também 🥰';
+  win.classList.add('celebrate');
+  rainHearts();
+  setInterval(rainHearts, 2600);
+});
+</script>
+</body>
+</html>
